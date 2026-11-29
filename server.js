@@ -80,10 +80,18 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (url === '/' || url === '/index.html') {
-    fs.readFile(path.join(__dirname, 'public', 'index.html'), (err, buf) => {
-      if (err) { res.writeHead(500); return res.end('No se encontró la página'); }
+    // Acepta index.html suelto o dentro de la carpeta public
+    const send = (err, buf) => {
+      if (err) return false;
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(buf);
+      return true;
+    };
+    fs.readFile(path.join(__dirname, 'index.html'), (e1, b1) => {
+      if (send(e1, b1)) return;
+      fs.readFile(path.join(__dirname, 'public', 'index.html'), (e2, b2) => {
+        if (!send(e2, b2)) { res.writeHead(500); res.end('No se encontró index.html'); }
+      });
     });
     return;
   }
