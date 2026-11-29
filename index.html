@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practicá invirtiendo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16213e;--paper:#f5f7fb;--panel:#fff;--line:#dde3ee;--blue:#2f5bff;--sun:#ffc83d;--up:#0f8f62;--down:#d63f45;--mute:#5d6a85}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--paper);color:var(--ink);line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:800;letter-spacing:-.03em;margin:0;line-height:1}
+.sub{margin:6px 0 0;color:var(--mute)}
+.status{font-size:.85rem;color:var(--mute);display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--sun)}
+.dot.live{background:var(--up)}.dot.err{background:var(--down)}
+.stats{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat small{color:var(--mute);font-size:.85rem}
+.stat b{display:block;font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.stat.main{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stat.main small{color:#b8c3df}.stat.main b{font-size:2.3rem}
+.up{color:var(--up)}.down{color:var(--down)}
+.stat.main .up{color:#5ee0b0}.stat.main .down{color:#ff8b90}
+.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:20px}
+h2{font-size:1.15rem;margin:0 0 10px;font-weight:600}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.nm{font-weight:600}.nm span{display:block;font-weight:400;font-size:.8rem;color:var(--mute)}
+.px{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.px span{display:block;font-size:.8rem;font-weight:400}
+.acts{grid-column:1/-1;display:flex;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px;font-weight:600}
+button.buy{background:var(--blue);border-color:var(--blue);color:#fff}
+button.sell{border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pos{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.pos:first-of-type{border-top:0}
+.pos .r{text-align:right;font-variant-numeric:tabular-nums}
+.pos small{color:var(--mute)}
+.empty,.note{color:var(--mute);font-size:.92rem;margin:4px 0}
+#chart svg{width:100%;height:auto;display:block}
+.hist{list-style:none;margin:0;padding:0;font-size:.9rem}
+.hist li{padding:7px 0;border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.hist time{color:var(--mute);font-size:.8rem;display:block}
+.tips{margin:0;padding-left:18px}.tips li{margin:6px 0}
+.banner{background:#fff4d6;border:1px solid var(--sun);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:.92rem}
+.foot{color:var(--mute);font-size:.82rem;margin-top:8px}
+dialog{border:0;border-radius:16px;padding:22px;width:min(92vw,380px);color:var(--ink);box-shadow:0 20px 60px rgba(22,33,62,.3)}
+dialog::backdrop{background:rgba(22,33,62,.5)}
+dialog h3{margin:0 0 4px;font-size:1.25rem}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=number]{width:100%;font:inherit;font-size:1.2rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.quick{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.quick button{padding:5px 10px;font-size:.85rem}
+.err{color:var(--down);min-height:1.3em;font-size:.9rem;margin:8px 0 0}
+.dlgbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+@media(max-width:820px){.cols{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat.main{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Practicá invirtiendo</h1>
+      <p class="sub">Plata ficticia, precios reales. Equivocarte acá no cuesta nada.</p>
+    </div>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">Conectando…</span><button id="reset" type="button">Empezar de cero</button></div>
+  </header>
+
+  <div id="banner"></div>
+
+  <div class="stats">
+    <div class="stat main"><small>Tu patrimonio</small><b id="eq">–</b><span id="plTxt"></span></div>
+    <div class="stat"><small>Efectivo disponible</small><b id="cash">–</b></div>
+    <div class="stat"><small>Invertido</small><b id="inv">–</b></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <section>
+        <h2>Mercado</h2>
+        <div id="market"><p class="empty">Cargando precios…</p></div>
+        <p class="foot">Los precios vienen de fuentes públicas y pueden tener unos minutos de demora. Todo está en dólares.</p>
+      </section>
+    </div>
+    <div>
+      <section>
+        <h2>Tu cartera</h2>
+        <div id="portfolio"></div>
+      </section>
+      <section>
+        <h2>Cómo va tu patrimonio</h2>
+        <div id="chart"></div>
+      </section>
+      <section>
+        <h2>Últimos movimientos</h2>
+        <ul class="hist" id="hist"></ul>
+      </section>
+      <section>
+        <h2>Ideas para practicar</h2>
+        <ul class="tips">
+          <li>No pongas todo en una sola cosa: repartir baja el riesgo.</li>
+          <li>Probá comprar de a poco en distintos días, en vez de todo junto.</li>
+          <li>Lo que más sube suele ser también lo que más puede bajar.</li>
+          <li>Mirá cómo cambia tu patrimonio en semanas, no en minutos.</li>
+        </ul>
+        <p class="foot">Es un simulador para aprender. No es asesoramiento financiero.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="tradeForm">
+    <h3 id="dTitle"></h3>
+    <div class="note" id="dInfo"></div>
+    <label for="amt">Monto en dólares</label>
+    <input id="amt" type="number" min="0" step="0.01" inputmode="decimal">
+    <div class="quick" id="quick"></div>
+    <p class="err" id="dErr" role="alert"></p>
+    <div class="dlgbtns">
+      <button type="button" id="dCancel">Cancelar</button>
+      <button type="submit" id="dOk" class="buy"></button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const START = 10000, KEY = 'practica-invirtiendo-v1', REFRESH_MS = 20000;
+const $ = s => document.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  e.append(...kids);
+  return e;
+};
+const usd = n => n.toLocaleString('es-AR', { style: 'currency', currency: 'USD' });
+const pct = n => (n >= 0 ? '+' : '') + n.toFixed(2).replace('.', ',') + '%';
+const cls = n => (n >= 0 ? 'up' : 'down');
+
+let assets = [], prices = {}, cur = null;
+let state = load();
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && typeof s.cash === 'number') return s;
+  } catch (e) {}
+  return { cash: START, pos: {}, trades: [], curve: [] };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+function invested() {
+  let v = 0;
+  for (const [id, p] of Object.entries(state.pos)) v += p.qty * (prices[id] ? prices[id].price : p.avg);
+  return v;
+}
+const equity = () => state.cash + invested();
+
+function render() {
+  const eq = equity(), pl = eq - START;
+  $('#eq').textContent = usd(eq);
+  $('#cash').textContent = usd(state.cash);
+  $('#inv').textContent = usd(invested());
+  const t = $('#plTxt');
+  t.className = cls(pl);
+  t.textContent = (pl >= 0 ? 'Ganaste ' : 'Perdiste ') + usd(Math.abs(pl)) + ' desde que empezaste (' + pct(pl / START * 100) + ')';
+  renderMarket(); renderPortfolio(); renderHistory(); drawChart();
+}
+
+function renderMarket() {
+  const box = $('#market');
+  if (!assets.length) return;
+  box.replaceChildren(...assets.map(a => {
+    const owned = state.pos[a.id];
+    return h('div', { class: 'row' },
+      h('div', { class: 'nm' }, a.name, h('span', {}, a.symbol + ' · ' + a.type)),
+      h('div', { class: 'px' }, usd(a.price), h('span', { class: cls(a.change) }, pct(a.change) + ' hoy')),
+      h('div'),
+      h('div', { class: 'acts' },
+        h('button', { class: 'buy', type: 'button', onclick: () => openTrade(a.id, 'buy') }, 'Comprar'),
+        h('button', Object.assign({ class: 'sell', type: 'button', onclick: () => openTrade(a.id, 'sell') }, owned ? {} : { disabled: '' }), 'Vender')));
+  }));
+}
+
+function renderPortfolio() {
+  const box = $('#portfolio');
+  const ids = Object.keys(state.pos);
+  if (!ids.length) { box.replaceChildren(h('p', { class: 'empty' }, 'Todavía no compraste nada. Elegí algo del mercado y probá con un monto chico.')); return; }
+  box.replaceChildren(...ids.map(id => {
+    const p = state.pos[id], a = prices[id], price = a ? a.price : p.avg;
+    const val = p.qty * price, gain = (price - p.avg) * p.qty, gp = (price / p.avg - 1) * 100;
+    return h('div', { class: 'pos' },
+      h('div', { class: 'nm' }, a ? a.name : id, h('span', {}, p.qty.toFixed(4).replace('.', ',') + ' unidades')),
+      h('div', { class: 'r' }, usd(val)),
+      h('small', {}, 'Compra promedio ' + usd(p.avg)),
+      h('small', { class: 'r ' + cls(gain) }, (gain >= 0 ? '+' : '−') + usd(Math.abs(gain)) + ' (' + pct(gp) + ')'));
+  }));
+}
+
+function renderHistory() {
+  const box = $('#hist');
+  if (!state.trades.length) { box.replaceChildren(h('li', { class: 'empty' }, 'Acá vas a ver tus compras y ventas.')); return; }
+  box.replaceChildren(...state.trades.slice(0, 10).map(t =>
+    h('li', {}, (t.side === 'buy' ? 'Compraste ' : 'Vendiste ') + usd(t.amount) + ' de ' + t.name + ' a ' + usd(t.price),
+      h('time', {}, new Date(t.t).toLocaleString('es-AR')))));
+}
+
+function drawChart() {
+  const c = state.curve, box = $('#chart');
+  if (c.length < 2) { box.replaceChildren(h('p', { class: 'empty' }, 'El gráfico aparece cuando pasan unos minutos con la página abierta.')); return; }
+  const W = 600, H = 140, vals = c.map(p => p.v);
+  const min = Math.min(...vals, START), max = Math.max(...vals, START), r = (max - min) || 1;
+  const y = v => (H - 8 - ((v - min) / r) * (H - 16)).toFixed(1);
+  const pts = c.map((p, i) => (i / (c.length - 1) * W).toFixed(1) + ',' + y(p.v)).join(' ');
+  const color = vals[vals.length - 1] >= START ? 'var(--up)' : 'var(--down)';
+  box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Evolución de tu patrimonio">' +
+    '<line x1="0" x2="' + W + '" y1="' + y(START) + '" y2="' + y(START) + '" stroke="var(--line)" stroke-dasharray="5 5"/>' +
+    '<polyline fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" points="' + pts + '"/></svg>' +
+    '<p class="foot">La línea punteada es con lo que empezaste (' + usd(START) + ').</p>';
+}
+
+async function refresh() {
+  try {
+    const r = await fetch('/api/prices');
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Error');
+    assets = d.assets; prices = {};
+    assets.forEach(a => prices[a.id] = a);
+    $('#dot').className = 'dot live';
+    $('#statusTxt').textContent = 'Precios en vivo, actualizados ' + new Date(d.updated).toLocaleTimeString('es-AR');
+    $('#banner').replaceChildren(...(d.warnings || []).map(w => h('div', { class: 'banner' }, w)));
+    const last = state.curve[state.curve.length - 1], v = equity();
+    if (!last || Date.now() - last.t > 30000) {
+      state.curve.push({ t: Date.now(), v });
+      if (state.curve.length > 500) state.curve.shift();
+      save();
+    }
+  } catch (e) {
+    $('#dot').className = 'dot err';
+    $('#statusTxt').textContent = 'No se pudieron traer los precios. Reintentando…';
+    if (!assets.length) $('#market').replaceChildren(h('p', { class: 'empty' }, 'No hay precios por ahora: ' + e.message));
+  }
+  render();
+}
+
+function openTrade(id, side) {
+  const a = prices[id]; if (!a) return;
+  cur = { id, side };
+  const pos = state.pos[id], max = side === 'buy' ? state.cash : (pos ? pos.qty * a.price : 0);
+  $('#dTitle').textContent = (side === 'buy' ? 'Comprar ' : 'Vender ') + a.name;
+  $('#dInfo').textContent = 'Precio ahora: ' + usd(a.price) + '. ' + (side === 'buy' ? 'Tenés ' + usd(state.cash) + ' disponibles.' : 'Tenés ' + usd(max) + ' en esta inversión.');
+  $('#amt').value = ''; $('#amt').max = max.toFixed(2); $('#dErr').textContent = '';
+  const ok = $('#dOk'); ok.textContent = side === 'buy' ? 'Comprar' : 'Vender'; ok.className = side === 'buy' ? 'buy' : 'sell';
+  $('#quick').replaceChildren(...[25, 50, 100].map(p =>
+    h('button', { type: 'button', onclick: () => { $('#amt').value = (Math.floor(max * p) / 100).toFixed(2); } }, p + '%')));
+  $('#dlg').showModal(); $('#amt').focus();
+}
+
+$('#tradeForm').addEventListener('submit', e => {
+  const a = prices[cur.id], amt = parseFloat($('#amt').value);
+  const pos = state.pos[cur.id], max = cur.side === 'buy' ? state.cash : (pos ? pos.qty * a.price : 0);
+  if (!(amt > 0)) { e.preventDefault(); $('#dErr').textContent = 'Escribí un monto mayor a cero.'; return; }
+  if (amt > max + 0.005) { e.preventDefault(); $('#dErr').textContent = 'Ese monto es más de lo que tenés (' + usd(max) + ').'; return; }
+  const qty = amt / a.price;
+  if (cur.side === 'buy') {
+    const p = pos || { qty: 0, avg: a.price };
+    p.avg = (p.qty * p.avg + amt) / (p.qty + qty); p.qty += qty;
+    state.pos[cur.id] = p; state.cash -= amt;
+  } else {
+    pos.qty -= qty; state.cash += amt;
+    if (pos.qty * a.price < 0.01) delete state.pos[cur.id];
+  }
+  state.trades.unshift({ side: cur.side, name: a.name, amount: amt, price: a.price, t: Date.now() });
+  save(); render();
+});
+$('#dCancel').addEventListener('click', () => $('#dlg').close());
+$('#reset').addEventListener('click', () => {
+  if (confirm('¿Empezar de cero con ' + usd(START) + '? Se borra tu cartera y tu historial.')) {
+    state = { cash: START, pos: {}, trades: [], curve: [] }; save(); render();
+  }
+});
+
+render(); refresh();
+setInterval(refresh, REFRESH_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+</script>
+</body>
+</html>

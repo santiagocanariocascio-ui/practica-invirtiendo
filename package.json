@@ -1,0 +1,8 @@
+{
+  "name": "simulador-inversion",
+  "version": "1.0.0",
+  "description": "Simulador de inversión con plata ficticia y precios reales",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
